@@ -59,7 +59,7 @@ namespace Desktop_Frames.Plugins
             var divider = new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Margin = new Thickness(18, 0, 18, 10) };
 
             _weatherIcon = new TextBlock { FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 28, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
-            _temp = new TextBlock { FontFamily = font, FontSize = 30, FontWeight = FontWeights.SemiLight, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Effect = shadow };
+            _temp = new TextBlock { FontFamily = font, FontSize = 30, FontWeight = FontWeights.Light, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Effect = shadow };
             var condStack = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             _condition = new TextBlock { FontFamily = font, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, Effect = shadow };
             _place = new TextBlock { FontFamily = font, FontSize = 11, Foreground = new SolidColorBrush(Color.FromArgb(180, 255, 255, 255)), TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 160 };
