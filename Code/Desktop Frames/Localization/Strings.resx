@@ -2322,4 +2322,7 @@ Manual, pinned and the newest automatic/safety snapshot will be kept.</value>
   <data name="OptSnapToCenter" xml:space="preserve">
     <value>Snap to screen center lines</value>
   </data>
+  <data name="OptAutoFitIcons" xml:space="preserve">
+    <value>Scale icons to fit the frame (no scrolling)</value>
+  </data>
 </root>

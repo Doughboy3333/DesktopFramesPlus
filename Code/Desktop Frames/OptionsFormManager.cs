@@ -817,6 +817,7 @@ namespace Desktop_Frames
             CreateSliderControl(c, Strings.Get("SldGlassSoftness"), "GlassSoftnessSlider", SettingsManager.GlassSoftness, 40, min: 0);
             CreateSliderControl(c, Strings.Get("SldGlassCorners"), "GlassCornerSlider", SettingsManager.GlassCornerRadius, 30, min: 0);
             CreateSliderControl(c, Strings.Get("SldGlassPadding"), "GlassPaddingSlider", SettingsManager.GlassPadding, 16, min: 0);
+            CreateCheckBox(c, Strings.Get("OptAutoFitIcons"), "AutoFitIcons", SettingsManager.AutoFitIcons);
 
             CreateSliderControl(c, Strings.SldFrameTint, "TintSlider", SettingsManager.TintValue);
             CreateSliderControl(c, Strings.SldMenuTint, "MenuTintSlider", SettingsManager.MenuTintValue);
@@ -1524,6 +1525,7 @@ namespace Desktop_Frames
                         if (cb.Name == "EnableChameleon") SettingsManager.EnableChameleonMode = cb.IsChecked == true;
                         if (cb.Name == "ApplyTintToIcons") SettingsManager.ApplyTintToIcons = cb.IsChecked == true;
                         if (cb.Name == "GlassFrames") SettingsManager.GlassFrames = cb.IsChecked == true;
+                        if (cb.Name == "AutoFitIcons") SettingsManager.AutoFitIcons = cb.IsChecked == true;
                     }
                     else if (child is Grid g)
                     {

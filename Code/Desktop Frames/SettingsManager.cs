@@ -84,6 +84,7 @@ namespace Desktop_Frames
         public static int GlassCornerRadius { get; set; } = 14;   // px
         public static int GlassPadding { get; set; } = 4;         // space between the frame edge and its icons
         public static bool SnapToCenter { get; set; } = true;     // snap frames to the screen's center lines
+        public static bool AutoFitIcons { get; set; } = true;     // scale icons to fill the frame, no scrolling
 
         // --- NEW: Icon Tint Option ---
         public static bool ApplyTintToIcons { get; set; } = false;
@@ -311,6 +312,7 @@ namespace Desktop_Frames
                 GlassCornerRadius,
                 GlassPadding,
                 SnapToCenter,
+                AutoFitIcons,
                 EnableProfileAutomation,
                 EnableChameleonMode, 
                 EnableAutoOrganize,
@@ -428,6 +430,7 @@ namespace Desktop_Frames
             try { GlassCornerRadius = Math.Clamp((int)(data.GlassCornerRadius ?? 14), 0, 30); } catch { GlassCornerRadius = 14; }
             try { GlassPadding = Math.Clamp((int)(data.GlassPadding ?? 4), 0, 16); } catch { GlassPadding = 4; }
             try { SnapToCenter = data.SnapToCenter ?? true; } catch { SnapToCenter = true; }
+            try { AutoFitIcons = data.AutoFitIcons ?? true; } catch { AutoFitIcons = true; }
             try { EnableProfileAutomation = data.EnableProfileAutomation ?? false; } catch { EnableProfileAutomation = false; }
             try { EnableChameleonMode = data.EnableChameleonMode ?? false; } catch { EnableChameleonMode = false; } // 
             try { EnableAutoOrganize = data.EnableAutoOrganize ?? false; } catch { EnableAutoOrganize = false; }

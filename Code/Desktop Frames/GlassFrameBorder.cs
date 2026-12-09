@@ -39,6 +39,8 @@ namespace Desktop_Frames
             _fill = CreateFill(baseColor);
 
             Background = HitTestBrush;
+            // Keep the header and icons out of the faded fringe of a soft edge.
+            Padding = new Thickness(Math.Round(_feather * 0.5));
             if (!SettingsManager.FramesWithNoRoundCorners)
                 CornerRadius = new CornerRadius(SettingsManager.GlassCornerRadius);
 
@@ -63,6 +65,7 @@ namespace Desktop_Frames
             if (!_active) return;
             _active = false;
             _fill = null;
+            Padding = new Thickness(0);
             InvalidateVisual();
         }
 
@@ -100,16 +103,24 @@ namespace Desktop_Frames
                 {
                     // Stack slightly inset copies. Each adds a little opacity, so the panel fades
                     // out smoothly across the edge and reaches the chosen opacity in the middle.
-                    int steps = (int)Math.Clamp(Math.Round(feather / 1.5), 4, 16);
-                    double layerOpacity = 1 - Math.Pow(1 - _opacity, 1.0 / steps);
+                    // Each ring raises the total opacity along a smooth curve, starting near zero
+                    // at the outer edge, so the panel melts into the wallpaper with no outline.
+                    int steps = (int)Math.Clamp(Math.Round(feather), 4, 40);
+                    double previous = 0;
                     for (int i = 0; i < steps; i++)
                     {
+                        double t = (i + 1) / (double)steps;
+                        double target = _opacity * t * t * (3 - 2 * t); // smoothstep
+                        double layer = previous >= 1 ? 0 : 1 - (1 - target) / (1 - previous);
+                        previous = target;
+                        if (layer <= 0) continue;
+
                         double inset = feather * i / steps;
                         var rect = new Rect(inset, inset, w - 2 * inset, h - 2 * inset);
                         if (rect.Width <= 0 || rect.Height <= 0) break;
                         double r = Math.Max(radius - inset * 0.5, 0) + feather * 0.5;
                         r = Math.Min(r, Math.Min(rect.Width, rect.Height) / 2);
-                        dc.PushOpacity(layerOpacity);
+                        dc.PushOpacity(layer);
                         dc.DrawRoundedRectangle(_fill, null, rect, r, r);
                         dc.Pop();
                     }

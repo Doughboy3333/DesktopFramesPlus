@@ -119,7 +119,10 @@ public class NonActivatingWindow : Window
                         resizeGuides = new ResizeAlignmentGuides(this);
                     }
 
-                    if (resizeGuides?.Update(lParam, edges) == true)
+                    bool adjusted = resizeGuides?.Update(lParam, edges) == true;
+                    // Never smaller than what the frame's icons need at their chosen size.
+                    adjusted |= AutoFitIcons.ConstrainResize(this, lParam, edges);
+                    if (adjusted)
                     {
                         handled = true;
                         return new IntPtr(1);

@@ -33,6 +33,8 @@ namespace Desktop_Frames
     {
         // Space between the frame edge and its content. The glass style lets the user make it slimmer.
         internal static Thickness ContentInset => new Thickness(SettingsManager.GlassFrames ? SettingsManager.GlassPadding : 8);
+        // How far header icons sit from the side so rounded corners never clip them.
+        internal static double GlassHeaderInset => Math.Max(6, (SettingsManager.FramesWithNoRoundCorners ? 0 : SettingsManager.GlassCornerRadius) * 0.45);
 
 
         // --- NEW: Centralized Presets ---
@@ -2669,11 +2671,16 @@ namespace Desktop_Frames
                                 int.TryParse(value, out thickness);
                                 frameBorder.BorderThickness = new Thickness(thickness);
 
-                                if (thickness > 0 && frameBorder.BorderBrush == null)
+                                string runtimeBorderColor = actualFrame.FrameBorderColor?.ToString();
+                                if (SettingsManager.GlassFrames && string.IsNullOrEmpty(runtimeBorderColor))
                                 {
-                                    string borderColorName = actualFrame.FrameBorderColor?.ToString();
-                                    if (!string.IsNullOrEmpty(borderColorName))
-                                        frameBorder.BorderBrush = new SolidColorBrush(Utility.GetColorFromName(borderColorName));
+                                    // Glass frames have no outline unless a border color was chosen.
+                                    frameBorder.BorderThickness = new Thickness(0);
+                                }
+                                else if (thickness > 0 && frameBorder.BorderBrush == null)
+                                {
+                                    if (!string.IsNullOrEmpty(runtimeBorderColor))
+                                        frameBorder.BorderBrush = new SolidColorBrush(Utility.GetColorFromName(runtimeBorderColor));
                                     else
                                         frameBorder.BorderBrush = new SolidColorBrush(System.Windows.Media.Colors.Gray);
                                 }
@@ -3685,7 +3692,7 @@ namespace Desktop_Frames
                     borderThickness = customThickness; // Use custom thickness
                     LogManager.Log(LogManager.LogLevel.Debug, LogManager.LogCategory.General, $"Applied border color '{borderColorName}' with thickness {borderThickness} to frame '{frame.Title}'");
                 }
-                else if (customThickness > 0)
+                else if (customThickness > 0 && !SettingsManager.GlassFrames)
                 {
                     // Even without color, apply thickness with default color
                     borderBrush = new SolidColorBrush(System.Windows.Media.Colors.Gray);
@@ -3757,9 +3764,10 @@ namespace Desktop_Frames
                 Text = MenuSymbol,
                 FontSize = SettingsManager.GlassFrames ? 16 : 22,
                 Foreground = System.Windows.Media.Brushes.White, // Match title and icon text color
-                Margin = new Thickness(5, -3, 0, 0), // Position top-left, aligned with title
+                // Glass style: keep the icon inside the rounded corner and centered in the header.
+                Margin = SettingsManager.GlassFrames ? new Thickness(GlassHeaderInset, 0, 0, 0) : new Thickness(5, -3, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top,
+                VerticalAlignment = SettingsManager.GlassFrames ? VerticalAlignment.Center : VerticalAlignment.Top,
                 Cursor = Cursors.Hand,
                 Opacity = (double)SettingsManager.MenuTintValue / 100 // 0.3 // Lower tint by default
 
@@ -3845,9 +3853,9 @@ namespace Desktop_Frames
                 Text = LockSymbol,//"🛡️",
                                 FontSize = SettingsManager.GlassFrames ? 12 : 14,
                 Foreground = frame.IsLocked?.ToString().ToLower() == "true" ? System.Windows.Media.Brushes.Red : System.Windows.Media.Brushes.White,
-                Margin = new Thickness(0, 3, 2, 0), // Adjusted for top-right positioning
+                Margin = SettingsManager.GlassFrames ? new Thickness(0, 0, GlassHeaderInset, 0) : new Thickness(0, 3, 2, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Top,
+                VerticalAlignment = SettingsManager.GlassFrames ? VerticalAlignment.Center : VerticalAlignment.Top,
                 Cursor = Cursors.Hand,
                 ToolTip = Strings.Get(frame.IsLocked?.ToString().ToLower() == "true" ? "TooltipFrameLocked" : "TooltipFrameUnlocked"),
                 Opacity = (double)SettingsManager.MenuTintValue / 100 // 0.3 // Lower tint by default
@@ -3904,10 +3912,11 @@ namespace Desktop_Frames
 
             // Create a Grid for the titlebar - move here to ensure it is created before mouse handler
             Grid titleGrid = new Grid { Background = System.Windows.Media.Brushes.Transparent };
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) }); // Col 0: Menu
+            double headerIconColumn = SettingsManager.GlassFrames ? Math.Max(30, GlassHeaderInset + 18) : 30;
+            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(headerIconColumn) }); // Col 0: Menu
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Col 1: Title
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); // Col 2: Filter
-            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) }); // Col 3: Lock
+            titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(headerIconColumn) }); // Col 3: Lock
 
             // One strip paints behind both icons. Follow the frame's upper corners
             // so the tint stays inside the silhouette of rounded frames.
@@ -4776,7 +4785,8 @@ namespace Desktop_Frames
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 Cursor = Cursors.SizeAll,
                 FontWeight = isBoldTitle ? FontWeights.Bold : FontWeights.Normal,
-                FontSize = titleFontSize // Apply custom title text size
+                FontSize = titleFontSize, // Apply custom title text size
+                Padding = SettingsManager.GlassFrames ? new Thickness(4, 1, 4, 1) : new Thickness(5)
             };
             Grid.SetColumn(titlelabel, 1);
             titleGrid.Children.Add(titlelabel);
@@ -5736,6 +5746,14 @@ namespace Desktop_Frames
             // --- PERFORMANCE TWEAK: Hardware Acceleration & Safe UI Culling ---
             IconManager.OptimizeFramePanel(wpcont, wpcontscr);
 
+            // Scale icons to fill the frame instead of scrolling.
+            {
+                string fitFrameId = frame.Id?.ToString();
+                object fitFallback = frame;
+                AutoFitIcons.Attach(wpcontscr, wpcont, () =>
+                    (object)GetFrameData().FirstOrDefault(f => f.Id?.ToString() == fitFrameId) ?? fitFallback);
+            }
+
             // Προσθήκη watermark για Portal frames
             if (frame.ItemsType?.ToString() == "Portal")
             {
@@ -6579,6 +6597,9 @@ namespace Desktop_Frames
 
         internal static WrapPanel FindFrameIconPanel(NonActivatingWindow window) => FindWrapPanel(window);
 
+        /// <summary>The frame's chosen icon size in pixels (the smallest size auto-fit may use).</summary>
+        internal static double GetFrameIconPixels(object frame) => GetFrameIconSize(ReadFrameSetting(frame, "IconSize"));
+
         internal static void ApplyIconAppearance(StackPanel tile, object frame)
         {
             var networkGrid = tile.Children.OfType<Grid>().FirstOrDefault();
@@ -6617,6 +6638,7 @@ namespace Desktop_Frames
             bool disableShadow = string.Equals(ReadFrameSetting(frame, "DisableTextShadow"), "true", StringComparison.OrdinalIgnoreCase);
             label.Effect = disableShadow ? null : new DropShadowEffect
                 { Color = Colors.Black, Direction = 315, ShadowDepth = 2, BlurRadius = 3, Opacity = 0.8 };
+            AutoFitIcons.Refit(tile.Parent);
         }
 
         internal static void AddMovedIcon(JObject item, WrapPanel panel, object frame, NonActivatingWindow window,
