@@ -3698,11 +3698,18 @@ namespace Desktop_Frames
                 borderBrush = null;
                 borderThickness = 0;
             }
+            // Glass look: a hairline highlight around the panel unless the frame has its own border.
+            if (SettingsManager.GlassFrames && borderBrush == null)
+            {
+                borderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(38, 255, 255, 255));
+                borderThickness = 1;
+            }
             Border cborder = new Border
             {
                 Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(100, 0, 0, 0)),
-                // --- APPLY HIDDEN SETTING: Sharp corners if enabled, otherwise default 6px round ---
-                CornerRadius = SettingsManager.FramesWithNoRoundCorners ? new CornerRadius(0) : new CornerRadius(6),
+                // --- APPLY HIDDEN SETTING: Sharp corners if enabled, otherwise 6px round (14px in glass style) ---
+                CornerRadius = SettingsManager.FramesWithNoRoundCorners ? new CornerRadius(0)
+                    : new CornerRadius(SettingsManager.GlassFrames ? 14 : 6),
                 BorderBrush = borderBrush, // Apply border color
                 BorderThickness = new Thickness(borderThickness), // Apply border thickness
                 Child = dp

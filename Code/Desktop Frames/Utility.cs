@@ -207,6 +207,35 @@ namespace Desktop_Frames
                 : GetColorFromName(SettingsManager.SelectedColor);
         }
 
+        /// <summary>
+        /// Frosted dark panel: the frame color mixed mostly with near-black, a little lighter
+        /// at the top, so labels stay readable on any wallpaper. Tint (0-100) sets how solid it is.
+        /// </summary>
+        internal static Brush CreateGlassBrush(Color baseColor, int tintValue)
+        {
+            double t = Math.Clamp(tintValue / 100.0, 0, 1);
+            Color dark = Color.FromRgb(16, 17, 22);
+            Color Mix(Color a, Color b, double amount) => Color.FromRgb(
+                (byte)(a.R + (b.R - a.R) * amount),
+                (byte)(a.G + (b.G - a.G) * amount),
+                (byte)(a.B + (b.B - a.B) * amount));
+
+            Color body = Mix(baseColor, dark, 0.82);
+            Color top = Mix(body, Colors.White, 0.06);
+            byte alphaTop = (byte)(255 * (0.30 + 0.55 * t));
+            byte alphaBottom = (byte)(255 * (0.38 + 0.55 * t));
+
+            var brush = new LinearGradientBrush
+            {
+                StartPoint = new System.Windows.Point(0, 0),
+                EndPoint = new System.Windows.Point(0, 1)
+            };
+            brush.GradientStops.Add(new GradientStop(Color.FromArgb(alphaTop, top.R, top.G, top.B), 0.0));
+            brush.GradientStops.Add(new GradientStop(Color.FromArgb(alphaBottom, body.R, body.G, body.B), 1.0));
+            brush.Freeze();
+            return brush;
+        }
+
         public static void ApplyTintAndColorToFrame(Window frame, string colorName = null)
         {
             var frameControl = frame.Content as Border; // Matches your structure
@@ -222,7 +251,9 @@ namespace Desktop_Frames
                 $"ApplyTintAndColorToFrame: TintValue={SettingsManager.TintValue}, Color={(isDefault ? "Default" : colorName)}, Opacity={SettingsManager.TintValue / 100.0}");
 
             // Use TintValue from SettingsManager to determine if tint is applied
-            frameControl.Background = SettingsManager.TintValue > 0 && finalColor.A > 0
+            frameControl.Background = SettingsManager.GlassFrames && SettingsManager.TintValue > 0
+                ? CreateGlassBrush(finalColor, SettingsManager.TintValue)
+                : SettingsManager.TintValue > 0 && finalColor.A > 0
                 ? new SolidColorBrush(finalColor) { Opacity = SettingsManager.TintValue / 100.0 }
                 : SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible
                     ? Brushes.Transparent

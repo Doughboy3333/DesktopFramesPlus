@@ -76,6 +76,9 @@ namespace Desktop_Frames
         // --- NEW: Hidden Option for Square Corners ---
         public static bool FramesWithNoRoundCorners { get; set; } = false;
 
+        // --- Glass look: rounded, frosted dark panels with a soft edge highlight ---
+        public static bool GlassFrames { get; set; } = true;
+
         // --- NEW: Icon Tint Option ---
         public static bool ApplyTintToIcons { get; set; } = false;
 
@@ -295,6 +298,7 @@ namespace Desktop_Frames
 
                 AllowAutoReposition,
                 FramesWithNoRoundCorners,
+                GlassFrames,
                 EnableProfileAutomation,
                 EnableChameleonMode, 
                 EnableAutoOrganize,
@@ -404,6 +408,7 @@ namespace Desktop_Frames
 
             try { AllowAutoReposition = data.AllowAutoReposition ?? true; } catch { AllowAutoReposition = true; }
             try { FramesWithNoRoundCorners = data.FramesWithNoRoundCorners ?? false; } catch { FramesWithNoRoundCorners = false; }
+            try { GlassFrames = data.GlassFrames ?? true; } catch { GlassFrames = true; }
             try { EnableProfileAutomation = data.EnableProfileAutomation ?? false; } catch { EnableProfileAutomation = false; }
             try { EnableChameleonMode = data.EnableChameleonMode ?? false; } catch { EnableChameleonMode = false; } // 
             try { EnableAutoOrganize = data.EnableAutoOrganize ?? false; } catch { EnableAutoOrganize = false; }

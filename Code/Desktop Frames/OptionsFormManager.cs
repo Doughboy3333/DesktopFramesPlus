@@ -808,6 +808,8 @@ namespace Desktop_Frames
             CreateSectionHeader(c, Strings.SecAppearance, ColorAppearance);
             var chamCb = CreateCheckBoxReturn(c, Strings.OptChameleon, "EnableChameleon", SettingsManager.EnableChameleonMode);
             chamCb.ToolTip = Strings.TooltipChameleon;
+            var glassCb = CreateCheckBoxReturn(c, Strings.OptGlassFrames, "GlassFrames", SettingsManager.GlassFrames);
+            glassCb.ToolTip = Strings.TooltipGlassFrames;
 
             CreateSliderControl(c, Strings.SldFrameTint, "TintSlider", SettingsManager.TintValue);
             CreateSliderControl(c, Strings.SldMenuTint, "MenuTintSlider", SettingsManager.MenuTintValue);
@@ -1497,6 +1499,7 @@ namespace Desktop_Frames
                     {
                         if (cb.Name == "EnableChameleon") SettingsManager.EnableChameleonMode = cb.IsChecked == true;
                         if (cb.Name == "ApplyTintToIcons") SettingsManager.ApplyTintToIcons = cb.IsChecked == true;
+                        if (cb.Name == "GlassFrames") SettingsManager.GlassFrames = cb.IsChecked == true;
                     }
                     else if (child is Grid g)
                     {

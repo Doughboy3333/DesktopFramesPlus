@@ -31,6 +31,7 @@ namespace Desktop_Frames.Plugins
             // REGISTER ALL INTERNAL PLUGINS HERE
             // ---------------------------------------------------------
             // Upstream's order is kept; only the names shown to the user are translated.
+            RegisterPlugin("ClockWeather", Strings.PluginClockWeather, () => new ClockWeatherPlugin());
             RegisterPlugin("PictureSlideshow", Strings.PluginPhotoFrame, () => new PictureSlideshowPlugin());
 
             RegisterPlugin("VuMeter", Strings.PluginVuMeter, () => new VUMeterPlugin());

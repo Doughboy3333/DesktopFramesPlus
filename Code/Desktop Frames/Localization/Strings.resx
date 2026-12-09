@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -2282,5 +2282,14 @@ Manual, pinned and the newest automatic/safety snapshot will be kept.</value>
   </data>
   <data name="MsgAppOptionsFallback" xml:space="preserve">
     <value>Shared settings could not be opened or saved. Desktop Frames+ is using the available legacy settings. Check AppOptions.json and its backup beside the executable.</value>
+  </data>
+  <data name="OptGlassFrames" xml:space="preserve">
+    <value>Glass style frames</value>
+  </data>
+  <data name="TooltipGlassFrames" xml:space="preserve">
+    <value>Rounded, frosted dark panels with a soft edge highlight. The frame tint slider sets how dark they are.</value>
+  </data>
+  <data name="PluginClockWeather" xml:space="preserve">
+    <value>Clock and Weather</value>
   </data>
 </root>

@@ -325,6 +325,9 @@ namespace Desktop_Frames.Localization
         public static string OptAutoOrganize => Get("OptAutoOrganize");
         public static string OptAutomaticBackup => Get("OptAutomaticBackup");
         public static string OptChameleon => Get("OptChameleon");
+        public static string OptGlassFrames => Get("OptGlassFrames");
+        public static string TooltipGlassFrames => Get("TooltipGlassFrames");
+        public static string PluginClockWeather => Get("PluginClockWeather");
         public static string OptDimensionSnap => Get("OptDimensionSnap");
         public static string OptDisableScrollbars => Get("OptDisableScrollbars");
         public static string OptEnableLogging => Get("OptEnableLogging");
