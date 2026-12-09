@@ -380,6 +380,7 @@ namespace Desktop_Frames
                             isLocked = lockedStr?.ToLower() == "true";
                         }
                         lockIcon.Foreground = isLocked ? System.Windows.Media.Brushes.Red : System.Windows.Media.Brushes.White;
+                        Framemanager.StyleGlassLockIcon(lockIcon, isLocked);
                         win.HeaderAppearance?.SetLocked(isLocked);
                     }
                     win.HeaderAppearance?.ApplySettings();

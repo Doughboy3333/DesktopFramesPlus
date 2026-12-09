@@ -134,7 +134,8 @@ internal sealed class FrameHeaderAppearance
         // In the glass style the icons stay quiet even on hover, and brighten only under the pointer.
         double shown = SettingsManager.GlassFrames ? HoverIconOpacity : 1;
         SetControlOpacity(heart, engaged ? (heart.IsMouseOver ? 1 : shown) : 0, duration);
-        SetControlOpacity(shield, engaged || locked ? (shield.IsMouseOver ? 1 : shown) : 0, duration);
+        double idleLock = SettingsManager.GlassFrames ? 0.3 : 1;
+        SetControlOpacity(shield, engaged ? (shield.IsMouseOver ? 1 : shown) : locked ? idleLock : 0, duration);
         if (filterAction != null)
             SetControlOpacity(filterAction, engaged || !rolled ? 1 : 0, duration);
     }

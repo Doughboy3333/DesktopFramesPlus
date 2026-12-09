@@ -7514,6 +7514,16 @@ namespace Desktop_Frames
 
 
 
+        // Glass style: a plain white padlock that shows closed when locked and open when unlocked.
+        internal static void StyleGlassLockIcon(TextBlock lockIcon, bool isLocked)
+        {
+            if (!SettingsManager.GlassFrames || lockIcon == null) return;
+            lockIcon.FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+            lockIcon.FontSize = 12;
+            lockIcon.Text = isLocked ? "\uE72E" : "\uE785";
+            lockIcon.Foreground = System.Windows.Media.Brushes.White;
+        }
+
         private static void UpdateLockState(TextBlock lockIcon, dynamic frame, bool? forceState = null, bool saveToJson = true)
         {
             // Get the actual frame from FrameDataManager.FrameData using Id to ensure correct reference
@@ -7548,6 +7558,7 @@ namespace Desktop_Frames
                 // Update lock icon
                 lockIcon.Foreground = isLocked ? System.Windows.Media.Brushes.DeepPink : System.Windows.Media.Brushes.White;
                 lockIcon.ToolTip = Strings.Get(isLocked ? "TooltipFrameLocked" : "TooltipFrameUnlocked");
+                StyleGlassLockIcon(lockIcon, isLocked);
 
                 // Find the NonActivatingWindow
                 NonActivatingWindow win = FindVisualParent<NonActivatingWindow>(lockIcon);
