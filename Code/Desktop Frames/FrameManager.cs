@@ -3922,7 +3922,10 @@ namespace Desktop_Frames
             // so the tint stays inside the silhouette of rounded frames.
             var titleBackground = new Border
             {
-                Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, 0, 0, 0)),
+                // Glass frames have no header bar: the heart, title and shield sit on the glass itself.
+                Background = SettingsManager.GlassFrames
+                    ? System.Windows.Media.Brushes.Transparent
+                    : new SolidColorBrush(System.Windows.Media.Color.FromArgb(20, 0, 0, 0)),
                 CornerRadius = new CornerRadius(cborder.CornerRadius.TopLeft, cborder.CornerRadius.TopRight, 0, 0),
                 IsHitTestVisible = false
             };
