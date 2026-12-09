@@ -52,6 +52,12 @@ namespace Desktop_Frames
             fitter.Schedule();
         }
 
+        /// <summary>Re-fit every frame, for example after Options were saved.</summary>
+        internal static void RefitAll()
+        {
+            foreach (var pair in Attached) pair.Value.Schedule();
+        }
+
         /// <summary>Re-fit after something reset tile sizes (for example Customize Frame).</summary>
         internal static void Refit(DependencyObject? panel)
         {

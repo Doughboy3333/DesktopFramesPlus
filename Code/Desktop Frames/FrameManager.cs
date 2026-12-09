@@ -343,7 +343,7 @@ namespace Desktop_Frames
                 var dockPanel = border?.Child as DockPanel;
                 var scrollViewer = dockPanel?.Children.OfType<ScrollViewer>().FirstOrDefault();
 
-                if (scrollViewer != null)
+                if (scrollViewer != null && !SettingsManager.AutoFitIcons)
                 {
                     scrollViewer.VerticalScrollBarVisibility = SettingsManager.DisableFrameScrollbars ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto;
                 }
@@ -5767,7 +5767,7 @@ namespace Desktop_Frames
                     }
                     titleGrid.SizeChanged += (_, _) => Overlap();
                     Overlap();
-                    glassHeader = () => titleGrid.ActualHeight;
+                    glassHeader = () => { Overlap(); return titleGrid.ActualHeight; };
                 }
                 AutoFitIcons.Attach(wpcontscr, wpcont, () =>
                     (object)GetFrameData().FirstOrDefault(f => f.Id?.ToString() == fitFrameId) ?? fitFallback, glassHeader);

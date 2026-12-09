@@ -1703,6 +1703,9 @@ namespace Desktop_Frames
                 // --- NEW: Broadcast Scrollbar Settings ---
                 Framemanager.RefreshScrollbarSettings();
 
+                // --- Glass/auto-fit: apply padding, corners and layout to open frames right away ---
+                AutoFitIcons.RefitAll();
+
                 _optionsWindow.Close();
 
                 // After the window is closed and everything is on disk, so a restart cannot

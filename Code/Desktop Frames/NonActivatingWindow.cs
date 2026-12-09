@@ -184,13 +184,29 @@ public class NonActivatingWindow : Window
     {
         if (x < bounds.Left || x >= bounds.Right || y < bounds.Top || y >= bounds.Bottom) return 0;
 
-        int horizontalBand = Math.Max(1, Math.Min((int)Math.Ceiling(5 * scaleX), (bounds.Right - bounds.Left) / 2));
-        int verticalBand = Math.Max(1, Math.Min((int)Math.Ceiling(5 * scaleY), (bounds.Bottom - bounds.Top) / 2));
-        bool left = x < bounds.Left + horizontalBand;
-        bool right = x >= bounds.Right - horizontalBand;
-        if (y < bounds.Top + verticalBand) return left ? 13 : right ? 14 : 12; // HTTOPLEFT, HTTOPRIGHT, HTTOP
-        if (y >= bounds.Bottom - verticalBand) return left ? 16 : right ? 17 : 15; // HTBOTTOMLEFT, HTBOTTOMRIGHT, HTBOTTOM
-        return left ? 10 : right ? 11 : 0; // HTLEFT, HTRIGHT, or let WPF handle it
+        // Wider grab zones: edges are easier to hit (glass frames fade at the edge, so the zone
+        // reaches a little into the panel), and each corner has a generous L-shaped area that
+        // resizes both directions at once.
+        double band = SettingsManager.GlassFrames
+            ? Math.Max(10, (SettingsManager.GlassEdge == 0 ? SettingsManager.GlassSoftness : 0) * 0.5 + 6)
+            : 6;
+        double cornerLength = Math.Max(band * 2, 24);
+        int width = bounds.Right - bounds.Left, height = bounds.Bottom - bounds.Top;
+        int bandX = Math.Max(1, Math.Min((int)Math.Ceiling(band * scaleX), width / 3));
+        int bandY = Math.Max(1, Math.Min((int)Math.Ceiling(band * scaleY), height / 3));
+        int cornerX = Math.Max(bandX, Math.Min((int)Math.Ceiling(cornerLength * scaleX), width / 3));
+        int cornerY = Math.Max(bandY, Math.Min((int)Math.Ceiling(cornerLength * scaleY), height / 3));
+
+        bool left = x < bounds.Left + bandX, right = x >= bounds.Right - bandX;
+        bool top = y < bounds.Top + bandY, bottom = y >= bounds.Bottom - bandY;
+        bool nearLeft = x < bounds.Left + cornerX, nearRight = x >= bounds.Right - cornerX;
+        bool nearTop = y < bounds.Top + cornerY, nearBottom = y >= bounds.Bottom - cornerY;
+
+        if (top) return nearLeft ? 13 : nearRight ? 14 : 12;          // HTTOPLEFT, HTTOPRIGHT, HTTOP
+        if (bottom) return nearLeft ? 16 : nearRight ? 17 : 15;       // HTBOTTOMLEFT, HTBOTTOMRIGHT, HTBOTTOM
+        if (left) return nearTop ? 13 : nearBottom ? 16 : 10;         // corners, or HTLEFT
+        if (right) return nearTop ? 14 : nearBottom ? 17 : 11;        // corners, or HTRIGHT
+        return 0; // let WPF handle it
     }
 
     public void EnableFocusPrevention(bool enable)
