@@ -29,7 +29,7 @@ namespace Desktop_Frames
         static LogManager()
         {
             _logFilePath = System.IO.Path.Combine(
-                System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location),
+                System.AppContext.BaseDirectory,
                 "Desktop_Frames.log");
         }
 
