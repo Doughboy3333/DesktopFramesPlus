@@ -160,8 +160,22 @@ namespace Desktop_Frames
                 }
             }
 
+            // Spread leftover height evenly around each row instead of leaving one big gap above
+            // and below the group (tall, narrow frames otherwise get a large empty header/footer).
+            if (fits)
+            {
+                int rows = (int)Math.Ceiling(tiles.Count / (double)cols);
+                double cellH = Math.Floor((h - 1) / rows) - 0.5;
+                foreach (var tile in tiles)
+                {
+                    tile.Measure(new Size(cellW, double.PositiveInfinity));
+                    double m = Math.Max(0, Math.Floor((cellH - tile.DesiredSize.Height) / 2));
+                    tile.Margin = new Thickness(0, m, 0, m);
+                }
+            }
+
             panel.HorizontalAlignment = HorizontalAlignment.Stretch;
-            panel.VerticalAlignment = fits ? VerticalAlignment.Center : VerticalAlignment.Top;
+            panel.VerticalAlignment = VerticalAlignment.Top;
             scroller.VerticalScrollBarVisibility = fits
                 ? ScrollBarVisibility.Disabled
                 : (SettingsManager.DisableFrameScrollbars ? ScrollBarVisibility.Hidden : ScrollBarVisibility.Auto);
