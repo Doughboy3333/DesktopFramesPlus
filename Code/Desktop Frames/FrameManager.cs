@@ -3995,7 +3995,8 @@ namespace Desktop_Frames
                 ShowInTaskbar = false,
                 WindowStyle = WindowStyle.None,
                 Content = cborder,
-                ResizeMode = frame.IsLocked?.ToString().ToLower() == "true" ? ResizeMode.NoResize : ResizeMode.CanResizeWithGrip,
+                ResizeMode = frame.IsLocked?.ToString().ToLower() == "true" ? ResizeMode.NoResize
+                    : (SettingsManager.GlassFrames ? ResizeMode.CanResize : ResizeMode.CanResizeWithGrip), // glass: no corner grip
                 Topmost = frame.AlwaysOnTop?.ToString().ToLower() == "true", // --- NEW: Apply Always On Top ---
                 // ResizeMode = ResizeMode.CanResizeWithGrip,
                 Width = (double)frame.Width,
@@ -5753,8 +5754,23 @@ namespace Desktop_Frames
             {
                 string fitFrameId = frame.Id?.ToString();
                 object fitFallback = frame;
+                Func<double> glassHeader = null;
+                if (SettingsManager.GlassFrames && SettingsManager.AutoFitIcons)
+                {
+                    // Let the icon area run up under the header so spacing is even on all sides.
+                    // The header stays on top (ZIndex) and the first row is kept below it.
+                    System.Windows.Controls.Panel.SetZIndex(titleGrid, 1);
+                    void Overlap()
+                    {
+                        var inset = ContentInset;
+                        wpcontscr.Margin = new Thickness(inset.Left, inset.Top - titleGrid.ActualHeight, inset.Right, inset.Bottom);
+                    }
+                    titleGrid.SizeChanged += (_, _) => Overlap();
+                    Overlap();
+                    glassHeader = () => titleGrid.ActualHeight;
+                }
                 AutoFitIcons.Attach(wpcontscr, wpcont, () =>
-                    (object)GetFrameData().FirstOrDefault(f => f.Id?.ToString() == fitFrameId) ?? fitFallback);
+                    (object)GetFrameData().FirstOrDefault(f => f.Id?.ToString() == fitFrameId) ?? fitFallback, glassHeader);
             }
 
             // Προσθήκη watermark για Portal frames
@@ -7569,7 +7585,8 @@ namespace Desktop_Frames
                 }
 
                 // Update ResizeMode
-                win.ResizeMode = isLocked ? ResizeMode.NoResize : ResizeMode.CanResizeWithGrip;
+                win.ResizeMode = isLocked ? ResizeMode.NoResize
+                    : (SettingsManager.GlassFrames ? ResizeMode.CanResize : ResizeMode.CanResizeWithGrip);
                 win.HeaderAppearance?.SetLocked(isLocked);
                 LogManager.Log(LogManager.LogLevel.Info, LogManager.LogCategory.FrameUpdate, $"Set ResizeMode to {win.ResizeMode} for frame '{actualFrame.Title}'");
             });
