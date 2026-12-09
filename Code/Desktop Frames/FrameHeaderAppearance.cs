@@ -12,6 +12,8 @@ internal sealed class FrameHeaderAppearance
     private static readonly TimeSpan IconHoverHold = TimeSpan.FromMilliseconds(800);
     private const double DimmedTitleOpacity = 0.30;
     private const double HoverIconOpacity = 0.55;
+    // Glass style always hides the heart and lock until the frame is hovered, locked or not.
+    private static bool LegacyIcons => SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible && !SettingsManager.GlassFrames;
 
     private readonly NonActivatingWindow window;
     private readonly Grid header;
@@ -100,7 +102,7 @@ internal sealed class FrameHeaderAppearance
 
     internal void ApplySettings()
     {
-        if (SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible)
+        if (LegacyIcons)
         {
             SetOpacity(strip, 1, TimeSpan.Zero);
             SetOpacity(title, 1, TimeSpan.Zero);
@@ -123,10 +125,10 @@ internal sealed class FrameHeaderAppearance
     private void Refresh(bool animate = true)
     {
         var mode = SettingsManager.IdleFrameHeaders;
-        if (mode == IdleFrameHeaderMode.AlwaysVisible) return;
+        if (LegacyIcons) return;
 
         bool engaged = IsEngaged;
-        double titleOpacity = engaged || rolled || mode == IdleFrameHeaderMode.IconsOnHover ? 1
+        double titleOpacity = engaged || rolled || mode == IdleFrameHeaderMode.IconsOnHover || mode == IdleFrameHeaderMode.AlwaysVisible ? 1
             : mode == IdleFrameHeaderMode.DimTitles ? DimmedTitleOpacity : 0;
         TimeSpan duration = animate && window.IsVisible ? HeaderFade : TimeSpan.Zero;
         SetOpacity(strip, engaged ? 1 : 0, duration);
@@ -134,8 +136,7 @@ internal sealed class FrameHeaderAppearance
         // In the glass style the icons stay quiet even on hover, and brighten only under the pointer.
         double shown = SettingsManager.GlassFrames ? HoverIconOpacity : 1;
         SetControlOpacity(heart, engaged ? (heart.IsMouseOver ? 1 : shown) : 0, duration);
-        double idleLock = SettingsManager.GlassFrames ? 0.3 : 1;
-        SetControlOpacity(shield, engaged ? (shield.IsMouseOver ? 1 : shown) : locked ? idleLock : 0, duration);
+        SetControlOpacity(shield, engaged ? (shield.IsMouseOver ? 1 : shown) : (locked && !SettingsManager.GlassFrames) ? 1 : 0, duration);
         if (filterAction != null)
             SetControlOpacity(filterAction, engaged || !rolled ? 1 : 0, duration);
     }
@@ -144,14 +145,14 @@ internal sealed class FrameHeaderAppearance
     {
         icon.MouseEnter += (_, _) =>
         {
-            if (SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible)
+            if (LegacyIcons)
                 SetLegacyIcon(icon, animate: false);
             else
                 Refresh(animate: false);
         };
         icon.MouseLeave += (_, _) =>
         {
-            if (SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible)
+            if (LegacyIcons)
                 SetLegacyIcon(icon, animate: true);
             else
                 Refresh();
