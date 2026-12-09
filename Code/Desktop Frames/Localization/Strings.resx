@@ -2292,4 +2292,34 @@ Manual, pinned and the newest automatic/safety snapshot will be kept.</value>
   <data name="PluginClockWeather" xml:space="preserve">
     <value>Clock and Weather</value>
   </data>
+  <data name="OptHeadersIconsOnHover" xml:space="preserve">
+    <value>Show icons only on hover</value>
+  </data>
+  <data name="SldGlassOpacity" xml:space="preserve">
+    <value>Glass opacity</value>
+  </data>
+  <data name="LblGlassEdge" xml:space="preserve">
+    <value>Glass edge</value>
+  </data>
+  <data name="OptGlassEdgeSoft" xml:space="preserve">
+    <value>Soft blurred edge</value>
+  </data>
+  <data name="OptGlassEdgeLine" xml:space="preserve">
+    <value>Thin line</value>
+  </data>
+  <data name="OptGlassEdgeNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="SldGlassSoftness" xml:space="preserve">
+    <value>Edge softness</value>
+  </data>
+  <data name="SldGlassCorners" xml:space="preserve">
+    <value>Corner roundness</value>
+  </data>
+  <data name="SldGlassPadding" xml:space="preserve">
+    <value>Inner padding</value>
+  </data>
+  <data name="OptSnapToCenter" xml:space="preserve">
+    <value>Snap to screen center lines</value>
+  </data>
 </root>

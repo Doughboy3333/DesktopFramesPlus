@@ -31,7 +31,8 @@ namespace Desktop_Frames
 {
     public static class Framemanager
     {
-        internal static readonly Thickness ContentInset = new Thickness(8);
+        // Space between the frame edge and its content. The glass style lets the user make it slimmer.
+        internal static Thickness ContentInset => new Thickness(SettingsManager.GlassFrames ? SettingsManager.GlassPadding : 8);
 
 
         // --- NEW: Centralized Presets ---
@@ -3698,18 +3699,20 @@ namespace Desktop_Frames
                 borderBrush = null;
                 borderThickness = 0;
             }
-            // Glass look: a hairline highlight around the panel unless the frame has its own border.
-            if (SettingsManager.GlassFrames && borderBrush == null)
+            // Glass look: GlassFrameBorder paints the frosted panel and its edge itself.
+            bool hasCustomBorder = borderBrush != null;
+            if (SettingsManager.GlassFrames && !hasCustomBorder && SettingsManager.GlassEdge == 1)
             {
                 borderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(38, 255, 255, 255));
                 borderThickness = 1;
             }
-            Border cborder = new Border
+            GlassFrameBorder cborder = new GlassFrameBorder
             {
+                HasCustomBorder = hasCustomBorder,
                 Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(100, 0, 0, 0)),
                 // --- APPLY HIDDEN SETTING: Sharp corners if enabled, otherwise 6px round (14px in glass style) ---
                 CornerRadius = SettingsManager.FramesWithNoRoundCorners ? new CornerRadius(0)
-                    : new CornerRadius(SettingsManager.GlassFrames ? 14 : 6),
+                    : new CornerRadius(SettingsManager.GlassFrames ? SettingsManager.GlassCornerRadius : 6),
                 BorderBrush = borderBrush, // Apply border color
                 BorderThickness = new Thickness(borderThickness), // Apply border thickness
                 Child = dp
@@ -3752,7 +3755,7 @@ namespace Desktop_Frames
 
                 Name = "FrameMenuIcon", // New! Name
                 Text = MenuSymbol,
-                FontSize = 22,
+                FontSize = SettingsManager.GlassFrames ? 16 : 22,
                 Foreground = System.Windows.Media.Brushes.White, // Match title and icon text color
                 Margin = new Thickness(5, -3, 0, 0), // Position top-left, aligned with title
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -3840,7 +3843,7 @@ namespace Desktop_Frames
                 //     Text = "🔓",
                 Name = "FrameLockIcon", // New! Name
                 Text = LockSymbol,//"🛡️",
-                                FontSize = 14,
+                                FontSize = SettingsManager.GlassFrames ? 12 : 14,
                 Foreground = frame.IsLocked?.ToString().ToLower() == "true" ? System.Windows.Media.Brushes.Red : System.Windows.Media.Brushes.White,
                 Margin = new Thickness(0, 3, 2, 0), // Adjusted for top-right positioning
                 HorizontalAlignment = HorizontalAlignment.Right,

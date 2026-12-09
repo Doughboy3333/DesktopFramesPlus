@@ -30,6 +30,8 @@ internal sealed class FrameMoveSession
     private bool editing;
     private bool finished;
     private List<string>? parents;
+    private ResizeAlignmentGuides.GuideLine? centerGuideV;
+    private ResizeAlignmentGuides.GuideLine? centerGuideH;
 
     private FrameMoveSession(NonActivatingWindow window, UIElement handle, IntPtr hwnd,
         PixelPoint startPointer, LayoutDisplays.NativeRect startBounds)
@@ -162,9 +164,40 @@ internal sealed class FrameMoveSession
         proposed.X = screenX ?? proposed.X;
         proposed.Y = screenY ?? proposed.Y;
 
+        // Photoshop-style center snapping: the frame's center locks onto the screen's
+        // vertical and horizontal center lines (both at once = dead center).
+        bool centeredX = false, centeredY = false;
+        int centerLineX = area.Left + area.Width / 2;
+        int centerLineY = area.Top + area.Height / 2;
+        if (SettingsManager.IsSnapEnabled && SettingsManager.SnapToCenter)
+        {
+            if (!screenX.HasValue && Math.Abs(proposed.X + width / 2 - centerLineX) <= radiusX)
+            {
+                proposed.X = centerLineX - width / 2;
+                centeredX = true;
+            }
+            if (!screenY.HasValue && Math.Abs(proposed.Y + height / 2 - centerLineY) <= radiusY)
+            {
+                proposed.Y = centerLineY - height / 2;
+                centeredY = true;
+            }
+        }
+
         parents = null;
         if (editing && SettingsManager.IsSnapEnabled)
-            (proposed, parents) = SnapManager.ResolveMove(window, proposed, screenX.HasValue, screenY.HasValue, dpi);
+            (proposed, parents) = SnapManager.ResolveMove(window, proposed,
+                screenX.HasValue || centeredX, screenY.HasValue || centeredY, dpi);
+
+        int lineX = Math.Max(1, (int)Math.Round(dpi.DpiScaleX));
+        int lineY = Math.Max(1, (int)Math.Round(dpi.DpiScaleY));
+        if (centeredX && proposed.X + width / 2 == centerLineX)
+            (centerGuideV ??= new ResizeAlignmentGuides.GuideLine()).ShowAt(centerLineX, area.Top, lineX, area.Height);
+        else
+            centerGuideV?.Hide();
+        if (centeredY && proposed.Y + height / 2 == centerLineY)
+            (centerGuideH ??= new ResizeAlignmentGuides.GuideLine()).ShowAt(area.Left, centerLineY, area.Width, lineY);
+        else
+            centerGuideH?.Hide();
         if ((proposed.X != bounds.Left || proposed.Y != bounds.Top) &&
             !LayoutDisplays.SetWindowPos(hwnd, IntPtr.Zero, proposed.X, proposed.Y, 0, 0, MoveOnly))
         {
@@ -179,6 +212,8 @@ internal sealed class FrameMoveSession
         if (finished) return;
         finished = true;
         pointerTimer.Stop();
+        centerGuideV?.Close();
+        centerGuideH?.Close();
         handle.PreviewMouseMove -= MouseMoved;
         handle.PreviewMouseLeftButtonUp -= MouseReleased;
         handle.LostMouseCapture -= CaptureLost;

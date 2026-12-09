@@ -11,6 +11,7 @@ internal sealed class FrameHeaderAppearance
     private static readonly TimeSpan IconFade = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan IconHoverHold = TimeSpan.FromMilliseconds(800);
     private const double DimmedTitleOpacity = 0.30;
+    private const double HoverIconOpacity = 0.55;
 
     private readonly NonActivatingWindow window;
     private readonly Grid header;
@@ -125,12 +126,15 @@ internal sealed class FrameHeaderAppearance
         if (mode == IdleFrameHeaderMode.AlwaysVisible) return;
 
         bool engaged = IsEngaged;
-        double titleOpacity = engaged || rolled ? 1 : mode == IdleFrameHeaderMode.DimTitles ? DimmedTitleOpacity : 0;
+        double titleOpacity = engaged || rolled || mode == IdleFrameHeaderMode.IconsOnHover ? 1
+            : mode == IdleFrameHeaderMode.DimTitles ? DimmedTitleOpacity : 0;
         TimeSpan duration = animate && window.IsVisible ? HeaderFade : TimeSpan.Zero;
         SetOpacity(strip, engaged ? 1 : 0, duration);
         SetOpacity(title, titleOpacity, duration);
-        SetControlOpacity(heart, engaged ? 1 : 0, duration);
-        SetControlOpacity(shield, engaged || locked ? 1 : 0, duration);
+        // In the glass style the icons stay quiet even on hover, and brighten only under the pointer.
+        double shown = SettingsManager.GlassFrames ? HoverIconOpacity : 1;
+        SetControlOpacity(heart, engaged ? (heart.IsMouseOver ? 1 : shown) : 0, duration);
+        SetControlOpacity(shield, engaged || locked ? (shield.IsMouseOver ? 1 : shown) : 0, duration);
         if (filterAction != null)
             SetControlOpacity(filterAction, engaged || !rolled ? 1 : 0, duration);
     }
@@ -141,11 +145,15 @@ internal sealed class FrameHeaderAppearance
         {
             if (SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible)
                 SetLegacyIcon(icon, animate: false);
+            else
+                Refresh(animate: false);
         };
         icon.MouseLeave += (_, _) =>
         {
             if (SettingsManager.IdleFrameHeaders == IdleFrameHeaderMode.AlwaysVisible)
                 SetLegacyIcon(icon, animate: true);
+            else
+                Refresh();
         };
     }
 

@@ -166,7 +166,7 @@ namespace Desktop_Frames
             horizontal?.Close();
         }
 
-        private sealed class GuideLine : Window
+        internal sealed class GuideLine : Window
         {
             private IntPtr handle;
             private (int X, int Y, int Width, int Height) lastBounds;

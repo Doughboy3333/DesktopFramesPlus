@@ -13,7 +13,7 @@ namespace Desktop_Frames
 
     public enum IdleFrameHeaderMode
     {
-        AlwaysVisible, DimTitles, HideTitles
+        AlwaysVisible, DimTitles, HideTitles, IconsOnHover
     }
 
     public enum NotificationSound
@@ -78,6 +78,12 @@ namespace Desktop_Frames
 
         // --- Glass look: rounded, frosted dark panels with a soft edge highlight ---
         public static bool GlassFrames { get; set; } = true;
+        public static int GlassOpacity { get; set; } = 70;        // 0-100
+        public static int GlassEdge { get; set; } = 0;            // 0 = soft blurred edge, 1 = thin line, 2 = none
+        public static int GlassSoftness { get; set; } = 10;       // feather width in px for the soft edge
+        public static int GlassCornerRadius { get; set; } = 14;   // px
+        public static int GlassPadding { get; set; } = 4;         // space between the frame edge and its icons
+        public static bool SnapToCenter { get; set; } = true;     // snap frames to the screen's center lines
 
         // --- NEW: Icon Tint Option ---
         public static bool ApplyTintToIcons { get; set; } = false;
@@ -299,6 +305,12 @@ namespace Desktop_Frames
                 AllowAutoReposition,
                 FramesWithNoRoundCorners,
                 GlassFrames,
+                GlassOpacity,
+                GlassEdge,
+                GlassSoftness,
+                GlassCornerRadius,
+                GlassPadding,
+                SnapToCenter,
                 EnableProfileAutomation,
                 EnableChameleonMode, 
                 EnableAutoOrganize,
@@ -385,6 +397,7 @@ namespace Desktop_Frames
                 {
                     nameof(IdleFrameHeaderMode.DimTitles) => IdleFrameHeaderMode.DimTitles,
                     nameof(IdleFrameHeaderMode.HideTitles) => IdleFrameHeaderMode.HideTitles,
+                    nameof(IdleFrameHeaderMode.IconsOnHover) => IdleFrameHeaderMode.IconsOnHover,
                     _ => IdleFrameHeaderMode.AlwaysVisible
                 };
             }
@@ -409,6 +422,12 @@ namespace Desktop_Frames
             try { AllowAutoReposition = data.AllowAutoReposition ?? true; } catch { AllowAutoReposition = true; }
             try { FramesWithNoRoundCorners = data.FramesWithNoRoundCorners ?? false; } catch { FramesWithNoRoundCorners = false; }
             try { GlassFrames = data.GlassFrames ?? true; } catch { GlassFrames = true; }
+            try { GlassOpacity = Math.Clamp((int)(data.GlassOpacity ?? 70), 0, 100); } catch { GlassOpacity = 70; }
+            try { GlassEdge = Math.Clamp((int)(data.GlassEdge ?? 0), 0, 2); } catch { GlassEdge = 0; }
+            try { GlassSoftness = Math.Clamp((int)(data.GlassSoftness ?? 10), 0, 40); } catch { GlassSoftness = 10; }
+            try { GlassCornerRadius = Math.Clamp((int)(data.GlassCornerRadius ?? 14), 0, 30); } catch { GlassCornerRadius = 14; }
+            try { GlassPadding = Math.Clamp((int)(data.GlassPadding ?? 4), 0, 16); } catch { GlassPadding = 4; }
+            try { SnapToCenter = data.SnapToCenter ?? true; } catch { SnapToCenter = true; }
             try { EnableProfileAutomation = data.EnableProfileAutomation ?? false; } catch { EnableProfileAutomation = false; }
             try { EnableChameleonMode = data.EnableChameleonMode ?? false; } catch { EnableChameleonMode = false; } // 
             try { EnableAutoOrganize = data.EnableAutoOrganize ?? false; } catch { EnableAutoOrganize = false; }

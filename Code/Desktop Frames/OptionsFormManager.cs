@@ -580,6 +580,7 @@ namespace Desktop_Frames
             CreateSectionHeader(c, Strings.SecSelections, _userAccentColor);
             CreateCheckBox(c, Strings.OptSingleClick, "SingleClickToLaunch", SettingsManager.SingleClickToLaunch);
             var snapNearFrames = CreateCheckBoxReturn(c, Strings.OptSnapNearFrames, "EnableSnapNearFrames", SettingsManager.IsSnapEnabled);
+            CreateCheckBox(c, Strings.Get("OptSnapToCenter"), "SnapToCenter", SettingsManager.SnapToCenter);
             var screenEdgeGap = CreateSliderControl(c, Strings.Get("LblScreenEdgeGap"), "ScreenEdgeGap",
                 SettingsManager.ScreenEdgeGap, SettingsManager.MaximumSnapGap, min: 0);
             var frameSnapGap = CreateSliderControl(c, Strings.Get("LblFrameSnapGap"), "FrameSnapGap",
@@ -747,6 +748,7 @@ namespace Desktop_Frames
             idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersAlwaysVisible"), Tag = IdleFrameHeaderMode.AlwaysVisible });
             idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersDimTitles"), Tag = IdleFrameHeaderMode.DimTitles });
             idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersHideTitles"), Tag = IdleFrameHeaderMode.HideTitles });
+            idleHeaders.Items.Add(new ComboBoxItem { Content = Strings.Get("OptHeadersIconsOnHover"), Tag = IdleFrameHeaderMode.IconsOnHover });
             idleHeaders.SelectedValue = SettingsManager.IdleFrameHeaders;
             Grid.SetColumn(idleHeaders, 1);
             idleHeaderGrid.Children.Add(idleHeaders);
@@ -810,6 +812,11 @@ namespace Desktop_Frames
             chamCb.ToolTip = Strings.TooltipChameleon;
             var glassCb = CreateCheckBoxReturn(c, Strings.OptGlassFrames, "GlassFrames", SettingsManager.GlassFrames);
             glassCb.ToolTip = Strings.TooltipGlassFrames;
+            CreateSliderControl(c, Strings.Get("SldGlassOpacity"), "GlassOpacitySlider", SettingsManager.GlassOpacity, 100, min: 0);
+            CreateGlassEdgeComboBox(c);
+            CreateSliderControl(c, Strings.Get("SldGlassSoftness"), "GlassSoftnessSlider", SettingsManager.GlassSoftness, 40, min: 0);
+            CreateSliderControl(c, Strings.Get("SldGlassCorners"), "GlassCornerSlider", SettingsManager.GlassCornerRadius, 30, min: 0);
+            CreateSliderControl(c, Strings.Get("SldGlassPadding"), "GlassPaddingSlider", SettingsManager.GlassPadding, 16, min: 0);
 
             CreateSliderControl(c, Strings.SldFrameTint, "TintSlider", SettingsManager.TintValue);
             CreateSliderControl(c, Strings.SldMenuTint, "MenuTintSlider", SettingsManager.MenuTintValue);
@@ -1309,6 +1316,22 @@ namespace Desktop_Frames
             return g;
         }
 
+        private static void CreateGlassEdgeComboBox(StackPanel p)
+        {
+            Grid g = new Grid { Margin = new Thickness(15, 5, 0, 5) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(205) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
+            g.Children.Add(new TextBlock { Text = Strings.Get("LblGlassEdge"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center });
+            var combo = new ComboBox { Name = "GlassEdgeComboBox", Height = 25, FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+            combo.Items.Add(new ComboBoxItem { Content = Strings.Get("OptGlassEdgeSoft") });
+            combo.Items.Add(new ComboBoxItem { Content = Strings.Get("OptGlassEdgeLine") });
+            combo.Items.Add(new ComboBoxItem { Content = Strings.Get("OptGlassEdgeNone") });
+            combo.SelectedIndex = Math.Clamp(SettingsManager.GlassEdge, 0, 2);
+            Grid.SetColumn(combo, 1);
+            g.Children.Add(combo);
+            p.Children.Add(g);
+        }
+
         private static void CreateIconRadioButtonGroup(StackPanel p, string gName, Dictionary<string, int> icons, int sel)
         {
             StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(15, 5, 0, 15), Tag = gName };
@@ -1418,6 +1441,7 @@ namespace Desktop_Frames
                         if (cb.Name == "AllowMultipleInstances") SettingsManager.DisableSingleInstance = cb.IsChecked == true;
                         if (cb.Name == "SingleClickToLaunch") SettingsManager.SingleClickToLaunch = cb.IsChecked == true;
                         if (cb.Name == "EnableSnapNearFrames") SettingsManager.IsSnapEnabled = cb.IsChecked == true;
+                        if (cb.Name == "SnapToCenter") SettingsManager.SnapToCenter = cb.IsChecked == true;
                         if (cb.Name == "EnableDimensionSnap") SettingsManager.EnableDimensionSnap = cb.IsChecked == true;
                         if (cb.Name == "UseRecycleBin") SettingsManager.UseRecycleBin = cb.IsChecked == true;
                     }
@@ -1505,6 +1529,15 @@ namespace Desktop_Frames
                     {
                         var tint = g.Children.OfType<Slider>().FirstOrDefault(s => s.Name == "TintSlider"); if (tint != null) SettingsManager.TintValue = (int)tint.Value;
                         var mtint = g.Children.OfType<Slider>().FirstOrDefault(s => s.Name == "MenuTintSlider"); if (mtint != null) SettingsManager.MenuTintValue = (int)mtint.Value;
+                        foreach (var gs in g.Children.OfType<Slider>())
+                        {
+                            if (gs.Name == "GlassOpacitySlider") SettingsManager.GlassOpacity = (int)gs.Value;
+                            if (gs.Name == "GlassSoftnessSlider") SettingsManager.GlassSoftness = (int)gs.Value;
+                            if (gs.Name == "GlassCornerSlider") SettingsManager.GlassCornerRadius = (int)gs.Value;
+                            if (gs.Name == "GlassPaddingSlider") SettingsManager.GlassPadding = (int)gs.Value;
+                        }
+                        var edgeCombo = g.Children.OfType<ComboBox>().FirstOrDefault(c => c.Name == "GlassEdgeComboBox");
+                        if (edgeCombo != null && edgeCombo.SelectedIndex >= 0) SettingsManager.GlassEdge = edgeCombo.SelectedIndex;
                         var col = g.Children.OfType<ComboBox>().FirstOrDefault(c => c.Name == "ColorComboBox"); if ((col?.SelectedItem as ComboBoxItem)?.Tag is string colTag) SettingsManager.SelectedColor = colTag;
                         var eff = g.Children.OfType<ComboBox>().FirstOrDefault(c => c.Name == "LaunchEffectComboBox"); if (eff != null) SettingsManager.LaunchEffect = (LaunchEffectsManager.LaunchEffect)eff.SelectedIndex;
 
